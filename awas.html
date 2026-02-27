@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>CYBER HACK EXTREME</title>
+
+<style>
+body{
+    margin:0;
+    background:black;
+    color:#00ffcc;
+    font-family:monospace;
+    overflow:hidden;
+    text-align:center;
+}
+
+/* MATRIX CANVAS */
+canvas{
+    position:fixed;
+    top:0;
+    left:0;
+    z-index:-1;
+}
+
+/* MAIN BOX */
+#gameBox{
+    margin-top:120px;
+    border:2px solid #00ffcc;
+    padding:40px;
+    width:500px;
+    margin-left:auto;
+    margin-right:auto;
+    box-shadow:0 0 30px #00ffcc;
+    backdrop-filter:blur(5px);
+}
+
+h1{
+    font-size:40px;
+    text-shadow:0 0 20px #00ffcc;
+}
+
+button{
+    padding:12px 25px;
+    margin-top:15px;
+    background:#00ffcc;
+    border:none;
+    cursor:pointer;
+    font-weight:bold;
+    transition:0.3s;
+}
+
+button:hover{
+    background:black;
+    color:#00ffcc;
+    box-shadow:0 0 20px #00ffcc;
+}
+
+input{
+    padding:10px;
+    width:200px;
+    background:black;
+    border:1px solid #00ffcc;
+    color:#00ffcc;
+    text-align:center;
+    margin-top:10px;
+}
+
+#stats{
+    margin-top:15px;
+}
+
+.shake{
+    animation:shake 0.3s;
+}
+
+@keyframes shake{
+    0%{transform:translateX(0);}
+    25%{transform:translateX(-10px);}
+    50%{transform:translateX(10px);}
+    75%{transform:translateX(-10px);}
+    100%{transform:translateX(0);}
+}
+
+.winGlow{
+    animation:glitch 0.5s infinite;
+}
+
+@keyframes glitch{
+    0%{text-shadow:2px 2px red;}
+    50%{text-shadow:-2px -2px blue;}
+    100%{text-shadow:2px -2px lime;}
+}
+
+</style>
+</head>
+
+<body>
+
+<canvas id="matrix"></canvas>
+
+<div id="gameBox">
+    <h1 id="title">⚡ CYBER HACK ⚡</h1>
+    <p>Guess the encrypted number (1-100)</p>
+
+    <input type="number" id="guess">
+    <br>
+    <button onclick="checkGuess()">DECRYPT</button>
+
+    <div id="stats">
+        <p id="lives"></p>
+        <p id="timer"></p>
+        <p id="xp"></p>
+    </div>
+
+    <p id="message"></p>
+</div>
+
+<script>
+
+// MATRIX EFFECT
+const canvas = document.getElementById("matrix");
+const ctx = canvas.getContext("2d");
+canvas.height = window.innerHeight;
+canvas.width = window.innerWidth;
+
+let letters = "01";
+letters = letters.split("");
+
+let fontSize = 14;
+let columns = canvas.width/fontSize;
+let drops = [];
+
+for(let x=0;x<columns;x++)
+    drops[x]=1;
+
+function draw(){
+    ctx.fillStyle="rgba(0,0,0,0.05)";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle="#00ffcc";
+    ctx.font=fontSize+"px monospace";
+    for(let i=0;i<drops.length;i++){
+        let text=letters[Math.floor(Math.random()*letters.length)];
+        ctx.fillText(text,i*fontSize,drops[i]*fontSize);
+        if(drops[i]*fontSize>canvas.height && Math.random()>0.975)
+            drops[i]=0;
+        drops[i]++;
+    }
+}
+setInterval(draw,33);
+
+// GAME LOGIC
+let secretNumber = Math.floor(Math.random()*100)+1;
+let lives = 7;
+let timeLeft = 30;
+let xp = 0;
+
+updateStats();
+
+let timer = setInterval(()=>{
+    timeLeft--;
+    updateStats();
+    if(timeLeft<=0){
+        loseGame();
+    }
+},1000);
+
+function checkGuess(){
+    let guess = Number(document.getElementById("guess").value);
+    let message = document.getElementById("message");
+
+    if(lives<=0) return;
+
+    if(guess===secretNumber){
+        xp+=100;
+        document.getElementById("title").innerText="ACCESS GRANTED";
+        document.getElementById("title").classList.add("winGlow");
+        message.innerHTML="🔥 SYSTEM BREACHED 🔥";
+        clearInterval(timer);
+    }
+    else{
+        lives--;
+        document.getElementById("gameBox").classList.add("shake");
+        setTimeout(()=>{
+            document.getElementById("gameBox").classList.remove("shake");
+        },300);
+
+        if(guess>secretNumber){
+            message.innerHTML="Too High...";
+        }else{
+            message.innerHTML="Too Low...";
+        }
+
+        if(lives<=0){
+            loseGame();
+        }
+    }
+
+    updateStats();
+}
+
+function updateStats(){
+    document.getElementById("lives").innerHTML="❤️ Lives: "+lives;
+    document.getElementById("timer").innerHTML="⏳ Time: "+timeLeft+"s";
+    document.getElementById("xp").innerHTML="⚡ XP: "+xp;
+}
+
+function loseGame(){
+    document.body.style.background="darkred";
+    document.getElementById("title").innerText="SYSTEM LOCKED";
+    document.getElementById("message").innerHTML="💀 The number was "+secretNumber;
+    clearInterval(timer);
+}
+
+</script>
+
+</body>
+</html>
